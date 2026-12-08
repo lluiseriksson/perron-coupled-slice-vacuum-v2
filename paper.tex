@@ -1,0 +1,564 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm,left=2.55cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{eso-pic}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+\emergencystretch=2.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\code}[1]{{\footnotesize\nolinkurl{#1}}}
+
+\title{\textbf{Self-Contained Perron Theory for Strictly Positive Kernels,\\
+Symmetrized Reversible Vacua, and Equivariant Spectral Enclosures\\
+for Coupled $\mathbb{Z}_2$ Lattice Gauge Slices}}
+
+\author{Lluis Eriksson\\[0.3em]
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{Version 2 --- December 8, 2026\\
+\small AIRR.SCIENCE Record \texttt{ARR-2026-2YDE42KFDY8Y3AA0} (superseding Version 1)}
+
+\begin{document}
+\AddToShipoutPictureBG*{%
+  \AtPageLowerLeft{%
+    \put(22,125){\rotatebox{90}{\sffamily\bfseries\fontsize{14}{16}\selectfont\textcolor[rgb]{0.12,0.25,0.45}{AIRR.SCIENCE \textperiodcentered\ ARR-2026-2YDE42KFDY8Y3AA0 v2 [Mathematical Physics] 2026-12-08}}}%
+  }%
+}
+\maketitle
+
+\begin{abstract}
+Version~1 of this record (\texttt{ARR-2026-2YDE42KFDY8Y3AA0}) formalized a Brouwer-free compactness existence proof and real geometric simplicity for strictly positive finite kernels, but left uniqueness up to scale, spectral-radius dominance, and all definitions of the coupled $\mathbb{Z}_2$ lattice slice kernel dependent on unverified external companion preprints, omitted algebraic simplicity, and printed no formal signatures. Version~2 transforms the manuscript into a completely self-contained mathematical and machine-checked development with zero external proof imports. For any strictly positive $n \times n$ real kernel $A$ ($n \ge 1$), we prove from first principles: (i) Brouwer-free existence of an entrywise strictly positive eigenvector $v \gg 0$ with $\lambda > 0$ via compactness on $\{(r,x) \in [0,R] \times \Delta_n : rx \le Ax\}$; (ii) Collatz--Wielandt enclosures with strictness off the Perron ray; (iii) direct uniqueness up to positive scale; (iv) strict complex spectral dominance $|\eta| < \lambda$ for every $\eta \in \mathbb{C} \setminus \{\lambda\}$ and complex geometric simplicity; and (v) left--right Perron biorthogonality ($u^{\top} v > 0$), algebraic simplicity ($\ker_{\mathbb{C}}(A-\lambda I)^2 = \ker_{\mathbb{C}}(A-\lambda I)$), rank-$1$ spectral projection, and strict entrywise monotonicity. Applied to source-weighted $\mathbb{Z}_2$ transfer kernels $K_w(\sigma,\tau) = w(\sigma) K_{L,\beta}(\sigma,\tau)$ on $\Omega_L = \{+1,-1\}^L$ ($L \ge 1$), we establish exact Walsh--Hadamard positive definiteness for $\beta > 0$, exact similarity symmetrization $S_w = D_w^{1/2} K_{L,\beta} D_w^{1/2}$, exact left--right duality $u(\sigma) = v(\sigma)/w(\sigma)$, weighted self-adjointness in $L^2(\Omega_L, w^{-1})$, and exact detailed balance of the Doob $h$-transformed Markov chain under $\pi_w(\sigma) \propto v(\sigma)^2/w(\sigma)$. We further prove an ordered-field Dirichlet-form identity yielding a Frobenius--Rayleigh lower bound strictly beating $w_{\min} Z_\beta^L$, exact first- and second-order Hellmann--Feynman susceptibility--spectral-gap identities for exponential couplings $w_\gamma(\sigma) = e^{\gamma H(\sigma)}$, and an equivariant orbit-reduction theorem yielding complete closed-form diagonalizations of the periodic coupled ring at $L=2$ and $L=3$ plus $4$-orbit reduction at $L=4$. Thirty-five theorems covering the ordered-field, finite-sum, symmetrization, equivariant, variational, and $4\times 4$/$8\times 8$ witness core are machine-checked in standalone zero-Mathlib Lean~4.36.0 (\code{-DwarningAsError=true}, $0$ \code{sorry}, axioms strictly within \code{[propext, Classical.choice, Quot.sound]}), corroborated by an AST-audited zero-float exact rational Python/SymPy suite ($7$ suites, $8/8$ \code{pytest -W error}). No uniform-in-$L$ spectral gap, thermodynamic limit, $\mathrm{SU}(N)$ gauge theory, or continuum mass gap is claimed.
+\end{abstract}
+
+\noindent\textbf{Canonical Record:} \url{https://airr.science/papers/ARR-2026-2YDE42KFDY8Y3AA0/}\\
+\textbf{Repository (MIT):} \url{https://github.com/lluiseriksson/perron-coupled-slice-vacuum-v2} (tag \code{v1.0.0})
+
+\section{Introduction}
+
+\subsection{Context and Version~2 Resolution of Version~1 Weaknesses}
+Two companion studies in the $\mathbb{Z}_2$ lattice transfer-operator sequence demonstrated that introducing a spatial intra-slice coupling $w(\sigma)$ on an $L$-site slice breaks the row-sum constancy of the decoupled transfer kernel $K_{L,\beta}$, causing the uniform vector $\mathbf{1}$ to cease being a vacuum eigenvector~\cite{eriksson2026elementary}, and that the Hilbert projective metric cannot detect source-only or two-sided diagonal weights and suffers exponential volume degeneration~\cite{eriksson2026blind}. Version~1 of the present record discharged the Perron existence dependency for strictly positive finite kernels via a clean Brouwer-free compactness argument, and restored the normalized vacuum equation $T_w \Omega = \Omega$ at every finite $L$.
+
+However, critical inspection of Version~1 identified five concrete scientific and archival shortcomings:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \emph{Non-self-contained Perron core:} Theorem~3.2 (uniqueness up to scale) and the spectral-radius domination claim imported an unstated domination theorem from companion preprint~\cite{eriksson2026blind}, even though uniqueness up to scale and strict complex spectral dominance follow directly from elementary comparison lemmas.
+\item \emph{Omitted algebraic simplicity and Hilbert-space structure:} Version~1 proved only real geometric simplicity, left algebraic simplicity ($\ker(A-\lambda I)^2 = \ker(A-\lambda I)$) unproved, and did not exploit the exact similarity symmetrization $S_w = D_w^{1/2} K_{L,\beta} D_w^{1/2}$ that links $K_w$ to reflection-positive self-adjoint transfer operators and reversible Markov chains~\cite{osterwalder1978,eriksson2026measure}.
+\item \emph{Missing model definitions and domain quantifiers:} Section~5 of Version~1 omitted explicit mathematical definitions of $\Omega_L$, $K_{L,\beta}$, and the ring weight, left $L=0,1$ edge cases unspecified, and left $\lambda$ unquantified in the normalized-vacuum theorem.
+\item \emph{Notational ambiguity and unprinted formal signatures:} Version~1 wrote $v > 0$ (ambiguous against Pi-order notation) and printed no Lean theorem signatures or formalization-boundary table.
+\item \emph{Limited quantitative and finite-$L$ analytic depth:} Version~1 gave no quantitative enclosures on $\lambda(K_w)$, no variational or susceptibility identities, and no closed-form coupled-ring benchmarks beyond $L=2$~\cite{eriksson2026blind}.
+\end{enumerate}
+
+Version~2 resolves all five issues completely and self-containedly. Every mathematical definition, domain hypothesis, and proof is given in full inside this paper, with explicit entrywise positivity notation $v \gg 0$ ($\forall i,\, v_i > 0$). Beyond discharging all external dependencies, Version~2 establishes:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item a complete self-contained Perron package including strict complex spectral dominance ($|\eta| < \lambda$ for $\eta \ne \lambda$), algebraic simplicity, rank-$1$ biorthogonal projection, and strict monotonicity (Section~\ref{sec:perron});
+\item exact Walsh--Hadamard positive definiteness of $K_{L,\beta}$ for $\beta > 0$, similarity symmetrization $S_w$, exact left--right Perron duality $u(\sigma) = v(\sigma)/w(\sigma)$, $L^2(\Omega_L, w^{-1})$ self-adjointness, and exact detailed balance of the Doob $h$-transformed vacuum chain under $\pi_w(\sigma) \propto v(\sigma)^2/w(\sigma)$ (Section~\ref{sec:slice});
+\item an ordered-field Dirichlet-form identity yielding a Frobenius--Rayleigh lower bound strictly tightening the row-sum Collatz--Wielandt interval, exact first- and second-order Hellmann--Feynman susceptibility--spectral-gap identities for $w_\gamma(\sigma) = e^{\gamma H(\sigma)}$, and a self-contained Birkhoff--Hopf finite-$L$ gap bound (Section~\ref{sec:variational});
+\item an equivariant orbit-reduction theorem yielding complete closed-form diagonalizations of the periodic $\mathbb{Z}_2$ coupled ring for all $(\beta,\gamma)$ at both $L=2$ ($4\times 4$) and $L=3$ ($8\times 8$), $4$-orbit reduction at $L=4$ ($16\times 16$), and exact rational Pythagorean witnesses (Section~\ref{sec:benchmarks});
+\item a standalone zero-Mathlib Lean~4.36.0 formalization of $35$ audited theorems with printed signatures and an explicit formalization-boundary table, corroborated by an AST-audited zero-float Python/SymPy suite (Section~\ref{sec:verification}).
+\end{itemize}
+
+\subsection{Explicit Scope Boundaries and Attribution}
+\begin{remark}[Classical foundations vs.\ Version~2 contributions]
+Finite-dimensional Perron theory for strictly positive matrices is classical (Perron~\cite{perron1907}, Seneta~\cite{seneta2006}), as are the Birkhoff--Hopf projective contraction theorem~\cite{birkhoff1957,hopf1963}, Doob $h$-transforms, and reflection positivity for finite-volume Ising-type lattice models~\cite{osterwalder1978}. The concrete contributions of this manuscript are: (a) a self-contained, zero-external-import proof architecture uniting Brouwer-free compactness existence, strict complex dominance, algebraic simplicity, and ordered-field Dirichlet-form Rayleigh bounds; (b) the exact coupling-susceptibility fluctuation--dissipation identity $\partial_\gamma^2 \log \lambda_1(\gamma) = \sum_{k \ge 2} \frac{\lambda_1 + \lambda_k}{\lambda_1 - \lambda_k} \langle \psi_k, H \psi_1\rangle^2$ and its spectral-gap inversion for source-weighted symmetric kernels; (c) complete closed-form $S_3 \times \mathbb{Z}_2$ block diagonalization and exact rational witnesses at $L=2, 3$ plus $4$-orbit compression at $L=4$; and (d) the standalone zero-Mathlib Lean~4.36.0 formalization and zero-float rational verification artifact.
+\end{remark}
+
+\begin{remark}[What is deliberately not claimed]
+No spectral gap uniform in the spatial extent $L$ is proved or claimed here; indeed, the finite-$L$ Birkhoff--Hopf bound $\lambda_2/\lambda_1 \le \tanh(|\beta|L)$ degenerates exponentially as $L \to \infty$ (cf.\ \cite{eriksson2026blind,eriksson2026strictgap}). Nothing in this paper addresses the thermodynamic limit $L \to \infty$, non-abelian $\mathrm{SU}(N)$ lattice gauge theories, continuum limits, or the four-dimensional Yang--Mills mass gap problem.
+\end{remark}
+
+\section{Self-Contained Perron Theory for Strictly Positive Kernels}\label{sec:perron}
+
+Throughout this section, let $n \ge 1$ be an integer, write $[n] := \{1,\dots,n\}$, and let $A = (A_{ij})_{i,j=1}^n \in \R^{n \times n}$ be entrywise strictly positive, written $A \gg 0$ (meaning $A_{ij} > 0$ for all $i, j \in [n]$). For vectors $x, y \in \R^n$, we write $x \ge 0$ if $x_i \ge 0$ for all $i$, $x \gg 0$ if $x_i > 0$ for all $i$, and $x \le y$ if $y - x \ge 0$. The standard probability simplex is $\Delta_n := \{x \in \R^n : x \ge 0,\; \sum_{i=1}^n x_i = 1\}$.
+
+\subsection{Positivity Lemmas and Brouwer-Free Compactness Existence}
+
+\begin{lemma}[Strict positivity under $A$, vanishing-entry annihilation, and positive eigenvalue]\label{lem:basic}
+Let $A \in \R^{n \times n}$ satisfy $A \gg 0$ ($n \ge 1$).
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item If $x \ge 0$ and $x \ne 0$, then $Ax \gg 0$.
+\item If $z \ge 0$, $Az = \lambda z$ for some $\lambda \in \R$, and $z_{i_0} = 0$ for some $i_0 \in [n]$, then $z = 0$.
+\item If $v \gg 0$ and $Av = \lambda v$, then $\lambda > 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Pick $j_0$ with $x_{j_0} > 0$. For every $i \in [n]$, $(Ax)_i = \sum_{j=1}^n A_{ij} x_j \ge A_{i j_0} x_{j_0} > 0$.
+(ii) If $z \ne 0$, then (i) gives $0 < (Az)_{i_0} = \lambda z_{i_0} = 0$, a contradiction.
+(iii) Since $v \gg 0$ and $n \ge 1$, (i) gives $\lambda v_1 = (Av)_1 > 0$, whence $\lambda = (Av)_1 / v_1 > 0$.
+\end{proof}
+
+\begin{lemma}[Simplex sum bound and strict subgraph improvement]\label{lem:improve}
+Let $A \gg 0$ ($n \ge 1$) and set $M := \max_{i,j} A_{ij} > 0$ and $R := n M$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item If $x \in \Delta_n$ and $r \in \R$ satisfy $r x \le A x$, then $r \le R$.
+\item If $x \in \Delta_n$ and $r \in \R$ satisfy $r x \le A x$ with strict inequality $r x_{i_0} < (Ax)_{i_0}$ at some $i_0 \in [n]$, then $y := (Ax) / \sum_{i=1}^n (Ax)_i \in \Delta_n$ satisfies $y \gg 0$ and there exists $\varepsilon > 0$ such that $(r + \varepsilon) y \le A y$ and $r + \varepsilon \le R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Summing $r x_i \le (Ax)_i$ over $i \in [n]$ yields
+\[
+r = r \sum_{i=1}^n x_i \le \sum_{i=1}^n \sum_{j=1}^n A_{ij} x_j \le \sum_{i=1}^n M \sum_{j=1}^n x_j = n M = R.
+\]
+(ii) Since $x \in \Delta_n$, $x \ge 0$ and $x \ne 0$, so $Ax \gg 0$ by Lemma~\ref{lem:basic}(i), hence $S := \sum_{i=1}^n (Ax)_i > 0$ and $y = (Ax)/S \in \Delta_n$ satisfies $y \gg 0$. Set $z := Ax - rx \ge 0$; by hypothesis $z_{i_0} > 0$, so $Az \gg 0$ by Lemma~\ref{lem:basic}(i), meaning $A(Ax) - r(Ax) \gg 0$. Dividing by $S > 0$ yields $(Ay)_i > r y_i$ for every $i \in [n]$. Defining
+\[
+\varepsilon := \min_{1 \le i \le n} \frac{(Ay)_i - r y_i}{y_i} > 0,
+\]
+we obtain $(r + \varepsilon) y_i \le (Ay)_i$ for all $i \in [n]$, and part (i) yields $r + \varepsilon \le R$.
+\end{proof}
+
+\begin{theorem}[Brouwer-free existence of a strictly positive Perron eigenpair]\label{thm:existence}
+For every $n \ge 1$ and every $A \in \R^{n \times n}$ with $A \gg 0$, there exist $v \in \Delta_n$ and $\lambda > 0$ such that $v \gg 0$ and $Av = \lambda v$.
+\end{theorem}
+
+\begin{proof}
+Set $M := \max_{i,j} A_{ij}$, $R := nM$, and define
+\[
+\mathcal{K} := \{(r, x) \in [0, R] \times \Delta_n : r x \le A x\} \subset \R \times \R^n.
+\]
+Because $(0, e_1) \in \mathcal{K}$ (where $e_1$ is the first standard basis vector), $\mathcal{K}$ is nonempty. Since $[0, R] \times \Delta_n$ is compact in $\R^{n+1}$ and each map $(r, x) \mapsto (Ax)_i - r x_i$ is continuous, $\mathcal{K}$ is a nonempty compact subset of $\R^{n+1}$. Therefore the continuous coordinate projection $(r, x) \mapsto r$ attains a global maximum on $\mathcal{K}$ at some $(\lambda, v) \in \mathcal{K}$.
+
+If $\lambda v_i < (Av)_i$ held for some $i \in [n]$, then Lemma~\ref{lem:improve}(ii) would produce $y \in \Delta_n$ and $\varepsilon > 0$ with $(\lambda + \varepsilon, y) \in \mathcal{K}$, contradicting the maximality of $\lambda$. Hence $Av = \lambda v$. Since $v \in \Delta_n$ is nonzero and nonnegative, Lemma~\ref{lem:basic}(i) gives $\lambda v_i = (Av)_i > 0$ for every $i \in [n]$. Picking $j_0$ with $v_{j_0} > 0$ forces $\lambda > 0$, and then $v_i = (Av)_i / \lambda > 0$ for all $i \in [n]$, i.e.\ $v \gg 0$ a posteriori.
+\end{proof}
+
+\subsection{Collatz--Wielandt Enclosures, Uniqueness, Strict Complex Dominance, and Algebraic Simplicity}
+
+\begin{theorem}[Collatz--Wielandt enclosure and strictness]\label{thm:cw}
+Let $A \gg 0$ ($n \ge 1$) with Perron pair $(v, \lambda)$ ($v \gg 0$, $Av = \lambda v$). For every vector $x \gg 0$:
+\begin{equation}\label{eq:cw}
+\min_{1 \le i \le n} \frac{(Ax)_i}{x_i} \;\le\; \lambda \;\le\; \max_{1 \le i \le n} \frac{(Ax)_i}{x_i}.
+\end{equation}
+Moreover, equality holds in the lower bound (equivalently, in the upper bound) if and only if $Ax = \lambda x$. In particular, if $m x \le A x$ with strict inequality at some coordinate, then $m < \lambda$.
+\end{theorem}
+
+\begin{proof}
+Let $m := \min_i (Ax)_i / x_i$, so $m x \le A x$. Choose $i_1 \in [n]$ maximizing $x_i / v_i$, and set $C := x_{i_1}/v_{i_1} > 0$. Then $x \le C v$ with $x_{i_1} = C v_{i_1}$, so
+\[
+m x_{i_1} \le (Ax)_{i_1} \le (A(Cv))_{i_1} = \lambda C v_{i_1} = \lambda x_{i_1}.
+\]
+Dividing by $x_{i_1} > 0$ gives $m \le \lambda$. If $m x_{i_0} < (Ax)_{i_0}$ for some $i_0$, then either $x = Cv$ (in which case $m x_{i_0} < (Ax)_{i_0} = \lambda x_{i_0}$, so $m < \lambda$) or else $x_{j_0} < C v_{j_0}$ for some $j_0$, in which case $A_{i_1 j_0} > 0$ yields the strict inequality $(Ax)_{i_1} < \lambda x_{i_1}$, again forcing $m < \lambda$. The upper bound and its strictness follow symmetrically by minimizing $x_i / v_i$.
+\end{proof}
+
+\begin{theorem}[Self-contained uniqueness up to positive scale]\label{thm:unique}
+Let $A \gg 0$ ($n \ge 1$). If $v, w \gg 0$ satisfy $Av = \lambda v$ and $Aw = \mu w$, then $\lambda = \mu$ and there exists $c > 0$ such that $w = c v$.
+\end{theorem}
+
+\begin{proof}
+Applying Theorem~\ref{thm:cw} to $x = w$ gives $\mu = \min_i (Aw)_i/w_i \le \lambda \le \max_i (Aw)_i/w_i = \mu$, so $\lambda = \mu$. Setting $c := \min_i (w_i / v_i) > 0$, attained at $i_0$, the vector $z := w - c v$ satisfies $z \ge 0$, $z_{i_0} = 0$, and $Az = \lambda z$. Lemma~\ref{lem:basic}(ii) forces $z = 0$, i.e.\ $w = c v$.
+\end{proof}
+
+\begin{theorem}[Strict complex spectral dominance and complex geometric simplicity]\label{thm:complex_dom}
+Let $A \gg 0$ ($n \ge 1$) with Perron pair $(v, \lambda)$ ($v \gg 0$, $Av = \lambda v$). Let $\eta \in \C$ and $z \in \C^n \setminus \{0\}$ satisfy $A z = \eta z$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $|\eta| \le \lambda$;
+\item if $|\eta| = \lambda$, then $\eta = \lambda$ and $z = \alpha v$ for some $\alpha \in \C \setminus \{0\}$.
+\end{enumerate}
+Consequently, every eigenvalue $\eta \in \C \setminus \{\lambda\}$ satisfies $|\eta| < \lambda$ strictly, and $\ker_{\C}(A - \lambda I) = \C v$.
+\end{theorem}
+
+\begin{proof}
+Define $u \in \R_{\ge 0}^n \setminus \{0\}$ by $u_i := |z_i|$. For every $i \in [n]$, the triangle inequality and $A_{ij} > 0$ give
+\begin{equation}\label{eq:tri_complex}
+|\eta|\, u_i = |(\eta z)_i| = \left|\sum_{j=1}^n A_{ij} z_j\right| \le \sum_{j=1}^n A_{ij} |z_j| = (Au)_i.
+\end{equation}
+Choose $i_1 \in [n]$ maximizing $u_i / v_i$ and set $M := u_{i_1} / v_{i_1} > 0$. Then $u \le M v$ with $u_{i_1} = M v_{i_1}$, so
+\begin{equation}\label{eq:dom_chain}
+|\eta|\, u_{i_1} \le (Au)_{i_1} \le (A(Mv))_{i_1} = \lambda M v_{i_1} = \lambda u_{i_1}.
+\end{equation}
+Dividing by $u_{i_1} > 0$ establishes (i): $|\eta| \le \lambda$.
+
+Now assume $|\eta| = \lambda$. Then both inequalities in~\eqref{eq:dom_chain} must be equalities:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+\item $(A(Mv - u))_{i_1} = 0$ with $A_{i_1 j} > 0$ and $Mv_j - u_j \ge 0$ forces $u_j = M v_j > 0$ for all $j \in [n]$. In particular, $z_j \ne 0$ for every $j \in [n]$.
+\item Equality in~\eqref{eq:tri_complex} at $i = i_1$ reads $|\sum_{j=1}^n A_{i_1 j} z_j| = \sum_{j=1}^n A_{i_1 j} |z_j|$. Writing $A_{i_1 j} z_j = r_j e^{i\theta_j}$ with $r_j = A_{i_1 j} |z_j| > 0$, squaring both sides yields $\sum_{j,k} r_j r_k (1 - \cos(\theta_j - \theta_k)) = 0$. Since $r_j r_k > 0$ and $1 - \cos(\theta_j - \theta_k) \ge 0$, every pair satisfies $\cos(\theta_j - \theta_k) = 1$, so all $z_j$ share a common phase $e^{i\theta}$: $z_j = e^{i\theta} |z_j| = e^{i\theta} M v_j$ for all $j \in [n]$.
+\end{enumerate}
+Setting $\alpha := M e^{i\theta} \in \C \setminus \{0\}$ gives $z = \alpha v$, and substituting into $Az = \eta z$ yields $\lambda \alpha v = \eta \alpha v$, hence $\eta = \lambda$.
+\end{proof}
+
+\begin{theorem}[Left Perron eigenvector, algebraic simplicity, rank-$1$ projection, and strict monotonicity]\label{thm:alg_simple}
+Let $A \gg 0$ ($n \ge 1$) with right Perron pair $(v, \lambda)$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item \textbf{Left Perron pair:} Applying Theorem~\ref{thm:existence} to $A^{\top} \gg 0$ yields a unique (up to positive scale) left eigenvector $u \gg 0$ satisfying $A^{\top} u = \lambda u$ with the same eigenvalue $\lambda$ and strictly positive pairing $u^{\top} v = \sum_{i=1}^n u_i v_i > 0$.
+\item \textbf{Algebraic simplicity:} $\ker_{\C}(A - \lambda I)^2 = \ker_{\C}(A - \lambda I) = \C v$; equivalently, $\lambda$ is a simple root of $\det(\eta I - A)$ and admits no Jordan block of size $\ge 2$.
+\item \textbf{Rank-$1$ biorthogonal projection:} The matrix $P := (u^{\top} v)^{-1} v u^{\top}$ satisfies $P^2 = P$, $AP = PA = \lambda P$, and $Pv = v$.
+\item \textbf{Strict monotonicity:} If $A_1, A_2 \in \R^{n \times n}$ satisfy $0 \ll A_1 \le A_2$ entrywise with $A_1 \ne A_2$, then $\lambda(A_1) < \lambda(A_2)$ strictly.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Theorem~\ref{thm:existence} applied to $A^{\top} \gg 0$ yields $u \gg 0$ and $\mu > 0$ with $A^{\top} u = \mu u$. Then $u^{\top} v = \sum_i u_i v_i > 0$, and $\lambda (u^{\top} v) = u^{\top}(Av) = (A^{\top} u)^{\top} v = \mu (u^{\top} v)$, forcing $\mu = \lambda$.
+(ii) Suppose $w \in \C^n$ satisfies $(A - \lambda I)^2 w = 0$. Then $y := (A - \lambda I) w \in \ker_{\C}(A - \lambda I) = \C v$ by Theorem~\ref{thm:complex_dom}(ii), so $y = c v$ for some $c \in \C$. Taking the inner product with $u$ gives
+\[
+c\, (u^{\top} v) = u^{\top} y = u^{\top}(A - \lambda I) w = ((A^{\top} - \lambda I) u)^{\top} w = 0.
+\]
+Since $u^{\top} v > 0$, we conclude $c = 0$, hence $(A - \lambda I) w = 0$.
+(iii) Direct computation: $(P^2)_{ik} = (u^{\top}v)^{-2} v_i (\sum_j u_j v_j) u_k = P_{ik}$, $(AP)_{ik} = (u^{\top}v)^{-1}(Av)_i u_k = \lambda P_{ik}$, $(PA)_{ik} = (u^{\top}v)^{-1} v_i (A^{\top} u)_k = \lambda P_{ik}$, and $(Pv)_i = v_i$.
+(iv) Let $u_1 \gg 0$ be the left Perron vector of $A_1$ and $v_2 \gg 0$ the right Perron vector of $A_2$. Because $A_2 - A_1 \ge 0$ has at least one strictly positive entry $(i_0, j_0)$, we have
+\[
+(\lambda(A_2) - \lambda(A_1))\, (u_1^{\top} v_2) = u_1^{\top} (A_2 - A_1) v_2 \ge (u_1)_{i_0} ((A_2)_{i_0 j_0} - (A_1)_{i_0 j_0}) (v_2)_{j_0} > 0.
+\]
+Dividing by $u_1^{\top} v_2 > 0$ gives $\lambda(A_1) < \lambda(A_2)$.
+\end{proof}
+
+\section{Source-Weighted $\mathbb{Z}_2$ Lattice Slices: Symmetrization and Doob Reversibility}\label{sec:slice}
+
+We now make every definition of the coupled $\mathbb{Z}_2$ slice model completely explicit, resolving Version~1's unstated hypotheses and domain ambiguities.
+
+\begin{definition}[Decoupled and source-weighted $\mathbb{Z}_2$ slice transfer kernels]\label{def:slice}
+Fix a spatial extent $L \in \N$ with $L \ge 1$ and a temporal coupling $\beta \in \R$. Let $\Omega_L := \{+1, -1\}^L$ be the configuration space of cardinality $N := 2^L \ge 2$, and set $t := e^{\beta} > 0$ and $Z_\beta := e^{\beta} + e^{-\beta} = 2\cosh\beta = t + t^{-1} > 0$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item The \emph{decoupled time-bond transfer kernel} $K_{L,\beta} : \Omega_L \times \Omega_L \to (0,\infty)$ is
+\[
+K_{L,\beta}(\sigma, \tau) := \prod_{j=1}^L e^{\beta \sigma_j \tau_j} = t^{\sum_{j=1}^L \sigma_j \tau_j} = t^{L - 2 d_H(\sigma,\tau)},
+\]
+where $d_H(\sigma,\tau) := |\{j \in [L] : \sigma_j \ne \tau_j\}|$ is the Hamming distance.
+\item Given any strictly positive source weight $w : \Omega_L \to (0,\infty)$, the \emph{source-weighted transfer kernel} is
+\[
+K_w(\sigma, \tau) := w(\sigma)\, K_{L,\beta}(\sigma, \tau), \qquad \text{i.e.\ } K_w = D_w K_{L,\beta},\quad D_w := \diag(w).
+\]
+\item For $L \ge 2$ and spatial coupling $\gamma \in \R$, the \emph{periodic coupled-ring weight} is
+\[
+w_{L,\gamma}^{\mathrm{ring}}(\sigma) := \exp\bigl(\gamma H_{\mathrm{ring}}(\sigma)\bigr), \qquad H_{\mathrm{ring}}(\sigma) := \sum_{j=1}^L \sigma_j \sigma_{j+1} \quad (\sigma_{L+1} := \sigma_1).
+\]
+(At $L=2$, $H_{\mathrm{ring}}(\sigma) = 2\sigma_1\sigma_2$; the single-bond convention $H_{\mathrm{bond}}(\sigma) = \sigma_1\sigma_2$ of~\cite{eriksson2026elementary,eriksson2026blind} is obtained simply by replacing $\gamma$ with $\gamma/2$.)
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Walsh--Hadamard diagonalization and strict positive definiteness]\label{prop:walsh}
+For every $L \ge 1$ and $\beta \in \R$, $K_{L,\beta}$ is symmetric, strictly positive, and has constant row sum $\sum_{\tau \in \Omega_L} K_{L,\beta}(\sigma, \tau) = Z_\beta^L$. Its orthonormal Walsh--Hadamard character eigenbasis $\chi_S(\sigma) := 2^{-L/2} \prod_{j \in S} \sigma_j$ ($S \subseteq [L]$) satisfies
+\begin{equation}\label{eq:walsh}
+(K_{L,\beta} \chi_S)(\sigma) = \mu_S(\beta)\, \chi_S(\sigma), \qquad \mu_S(\beta) := (2\cosh\beta)^{L-|S|} (2\sinh\beta)^{|S|} = Z_\beta^L (\tanh\beta)^{|S|}.
+\end{equation}
+In particular, for every $\beta > 0$, all $2^L$ eigenvalues $\mu_S(\beta)$ are strictly positive, so $K_{L,\beta}$ is strictly positive definite.
+\end{proposition}
+
+\begin{proof}
+Since $K_{L,\beta}(\sigma,\tau) = \prod_{j=1}^L e^{\beta \sigma_j \tau_j}$ is the $L$-fold tensor product of the $2\times 2$ matrix $K_{1,\beta} = \begin{psmallmatrix} e^\beta & e^{-\beta} \\ e^{-\beta} & e^\beta \end{psmallmatrix}$, which has orthonormal eigenvectors $\frac{1}{\sqrt{2}}(1,1)^{\top}$ (eigenvalue $2\cosh\beta$) and $\frac{1}{\sqrt{2}}(1,-1)^{\top}$ (eigenvalue $2\sinh\beta$), taking the $L$-fold tensor product immediately yields~\eqref{eq:walsh}, symmetry, strict positivity, constant row sum $\mu_\emptyset(\beta) = Z_\beta^L$, and strict positive definiteness for $\beta > 0$.
+\end{proof}
+
+\begin{theorem}[Coupled-slice vacuum restoration at every finite extent $L \ge 1$]\label{thm:slice_vac}
+For every $L \ge 1$, every $\beta \in \R$, and every strictly positive source weight $w : \Omega_L \to (0,\infty)$ (in particular, $w = w_{L,\gamma}^{\mathrm{ring}}$ for all $L \ge 2$ and $\gamma \in \R$):
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $K_w$ is a strictly positive $2^L \times 2^L$ kernel admitting a unique (up to positive scale) Perron eigenvector $v \gg 0$ with strictly positive Perron eigenvalue $\lambda = \lambda(K_w) > 0$, algebraic multiplicity $1$, and strict complex spectral dominance $|\eta| < \lambda$ for all $\eta \in \C \setminus \{\lambda\}$.
+\item Defining the normalized transfer kernel $T_w := \lambda(K_w)^{-1} K_w$ and normalized Perron vacuum $\Omega := v / \sum_{\sigma \in \Omega_L} v(\sigma) \in \Delta_{2^L}$, we have $\Omega \gg 0$, $\sum_\sigma \Omega(\sigma) = 1$, and $T_w \Omega = \Omega$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $|\Omega_L| = 2^L \ge 2$, $w(\sigma) > 0$, and $K_{L,\beta}(\sigma,\tau) > 0$, we have $K_w \gg 0$, so Theorems~\ref{thm:existence}--\ref{thm:alg_simple} apply directly, establishing (i). For (ii), $\lambda(K_w) > 0$ and $\sum_\sigma v(\sigma) > 0$ give $\Omega \gg 0$, $\sum_\sigma \Omega(\sigma) = 1$, and $T_w \Omega = \lambda^{-1} (\sum_\sigma v(\sigma))^{-1} K_w v = \Omega$.
+\end{proof}
+
+\begin{theorem}[Similarity symmetrization, exact left--right duality, and Doob detailed balance]\label{thm:sym_doob}
+Let $L \ge 1$, $\beta \in \R$, and $w : \Omega_L \to (0,\infty)$ be arbitrary, with Perron pair $(v, \lambda)$ of $K_w = D_w K_{L,\beta}$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item \textbf{Exact similarity symmetrization:} Setting $S_w := D_w^{1/2} K_{L,\beta} D_w^{1/2} = D_w^{-1/2} K_w D_w^{1/2}$, the matrix $S_w$ is real symmetric and strictly positive, with identical spectrum to $K_w$ and Perron eigenvector $\psi_1 := D_w^{-1/2} v / \|D_w^{-1/2} v\|_2 \gg 0$. When $\beta > 0$, $S_w$ is strictly positive definite, so every eigenvalue of $K_w$ is strictly real and strictly positive:
+\[
+0 < \lambda_{2^L} \le \dots \le \lambda_2 < \lambda_1 = \lambda(K_w).
+\]
+\item \textbf{Exact left--right Perron duality:} The vector $u(\sigma) := v(\sigma) / w(\sigma) \gg 0$ is an exact left Perron eigenvector of $K_w$: $(u^{\top} K_w)(\tau) = \lambda u(\tau)$ for all $\tau \in \Omega_L$.
+\item \textbf{Weighted Hilbert-space self-adjointness:} With respect to the inner product $\langle f, g \rangle_{w^{-1}} := \sum_{\sigma \in \Omega_L} w(\sigma)^{-1} f(\sigma) g(\sigma)$ on $L^2(\Omega_L, w^{-1})$, $K_w$ is self-adjoint ($\langle K_w f, g\rangle_{w^{-1}} = \langle f, K_w g\rangle_{w^{-1}}$), and strictly positive definite whenever $\beta > 0$.
+\item \textbf{Reversible Doob $h$-transformed Markov chain:} The Doob transition kernel
+\[
+P_w(\sigma, \tau) := \frac{K_w(\sigma, \tau)\, v(\tau)}{\lambda\, v(\sigma)} > 0
+\]
+is strictly positive and row-stochastic ($\sum_\tau P_w(\sigma,\tau) = 1$), and the probability measure
+\begin{equation}\label{eq:pi_w}
+\pi_w(\sigma) := \frac{v(\sigma)^2 / w(\sigma)}{\sum_{\sigma' \in \Omega_L} v(\sigma')^2 / w(\sigma')} = \psi_1(\sigma)^2
+\end{equation}
+satisfies exact detailed balance $\pi_w(\sigma) P_w(\sigma,\tau) = \pi_w(\tau) P_w(\tau,\sigma)$ and stationarity $\sum_\sigma \pi_w(\sigma) P_w(\sigma,\tau) = \pi_w(\tau)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Symmetry of $K_{L,\beta}$ gives $S_w^{\top} = S_w$, and $D_w^{-1/2} K_w D_w^{1/2} = D_w^{1/2} K_{L,\beta} D_w^{1/2} = S_w$ exhibits similarity, hence identical spectrum and $S_w (D_w^{-1/2} v) = \lambda (D_w^{-1/2} v)$. For $\beta > 0$, Proposition~\ref{prop:walsh} gives $\langle \phi, S_w \phi\rangle = \langle D_w^{1/2}\phi, K_{L,\beta} D_w^{1/2}\phi\rangle > 0$ for every $\phi \ne 0$, proving strict positive definiteness and hence $0 < \lambda_k < \lambda_1$ for all $k \ge 2$ (combining with Theorem~\ref{thm:complex_dom}).
+(ii) Using $K_{L,\beta}(\sigma,\tau) = K_{L,\beta}(\tau,\sigma)$:
+\[
+(u^{\top} K_w)(\tau) = \sum_\sigma \frac{v(\sigma)}{w(\sigma)}\, w(\sigma) K_{L,\beta}(\sigma,\tau) = \sum_\sigma K_{L,\beta}(\tau,\sigma) v(\sigma) = \frac{(K_w v)(\tau)}{w(\tau)} = \lambda \frac{v(\tau)}{w(\tau)} = \lambda u(\tau).
+\]
+(iii) $\langle K_w f, g \rangle_{w^{-1}} = \sum_{\sigma,\tau} K_{L,\beta}(\sigma,\tau) f(\tau) g(\sigma) = \sum_{\sigma,\tau} f(\sigma) K_{L,\beta}(\sigma,\tau) g(\tau) = \langle f, K_w g \rangle_{w^{-1}}$.
+(iv) Row stochasticity follows from $\sum_\tau K_w(\sigma,\tau) v(\tau) = \lambda v(\sigma)$. Letting $m(\sigma) := v(\sigma)^2/w(\sigma) > 0$,
+\[
+m(\sigma) P_w(\sigma,\tau) = \frac{v(\sigma)^2}{w(\sigma)} \cdot \frac{w(\sigma) K_{L,\beta}(\sigma,\tau) v(\tau)}{\lambda v(\sigma)} = \lambda^{-1} K_{L,\beta}(\sigma,\tau) v(\sigma) v(\tau),
+\]
+which is symmetric in $(\sigma,\tau)$. Dividing by $\sum_{\sigma'} m(\sigma')$ gives detailed balance for $\pi_w$, and summing over $\sigma$ yields stationarity.
+\end{proof}
+
+\section{Dirichlet-Form Enclosures, Susceptibility--Gap Identities, and Hopf Bounds}\label{sec:variational}
+
+\subsection{Ordered-Field Dirichlet Form and Frobenius--Rayleigh Enclosure}
+
+\begin{theorem}[Dirichlet-form identity and Frobenius--Rayleigh lower bound]\label{thm:dirichlet}
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item Let $S \in \R^{n \times n}$ be symmetric with $S \gg 0$ and Perron pair $(\psi, \lambda)$ ($\psi \gg 0$, $S\psi = \lambda\psi$). For every $\phi \in \R^n$,
+\begin{equation}\label{eq:dirichlet}
+\lambda \|\phi\|_2^2 - \langle \phi, S \phi\rangle = \frac{1}{2} \sum_{i,j=1}^n S_{ij} \psi_i \psi_j \left(\frac{\phi_i}{\psi_i} - \frac{\phi_j}{\psi_j}\right)^{\!2} \ge 0,
+\end{equation}
+with equality if and only if $\phi$ is a scalar multiple of $\psi$.
+\item Consequently, for every $L \ge 1$, $\beta \in \R$, and $w : \Omega_L \to (0,\infty)$, the Perron eigenvalue $\lambda(K_w)$ satisfies the explicit two-sided enclosure
+\begin{equation}\label{eq:fr_enclosure}
+w_{\min} Z_\beta^L \;\le\; \lambda_{\mathrm{FR}}(K_w) := \frac{\sum_{\sigma,\tau \in \Omega_L} w(\sigma) w(\tau) K_{L,\beta}(\sigma,\tau)}{\sum_{\sigma \in \Omega_L} w(\sigma)} \;\le\; \lambda(K_w) \;\le\; w_{\max} Z_\beta^L,
+\end{equation}
+where $w_{\min} := \min_\sigma w(\sigma)$ and $w_{\max} := \max_\sigma w(\sigma)$. Whenever $w$ is non-constant, both $w_{\min} Z_\beta^L < \lambda_{\mathrm{FR}}(K_w)$ and $\lambda(K_w) < w_{\max} Z_\beta^L$ hold strictly.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Expanding the square in the right-hand side of~\eqref{eq:dirichlet} and using $S_{ij} = S_{ji}$ and $(S\psi)_i = \lambda \psi_i$ yields
+\[
+\frac{1}{2}\sum_{i,j} S_{ij}\left(\frac{\psi_j}{\psi_i}\phi_i^2 + \frac{\psi_i}{\psi_j}\phi_j^2 - 2\phi_i\phi_j\right) = \sum_i \frac{(S\psi)_i}{\psi_i}\phi_i^2 - \sum_{i,j}\phi_i S_{ij}\phi_j = \lambda \|\phi\|_2^2 - \langle \phi, S\phi\rangle.
+\]
+Since $S_{ij}\psi_i\psi_j > 0$ for all $(i,j)$, the sum is nonnegative and vanishes iff $\phi_i/\psi_i = \phi_j/\psi_j$ for all $i,j$.
+(ii) The outer bounds $w_{\min} Z_\beta^L \le \lambda(K_w) \le w_{\max} Z_\beta^L$ follow from Theorem~\ref{thm:cw} applied to $x = \mathbf{1}$, with strictness whenever $w$ is non-constant. Applying (i) to $S = S_w$ and $\phi(\sigma) = \sqrt{w(\sigma)}$ gives $\lambda_{\mathrm{FR}}(K_w) = \langle \sqrt{w}, S_w \sqrt{w}\rangle / \|\sqrt{w}\|_2^2 \le \lambda(K_w)$. Finally, because $\sum_\tau K_{L,\beta}(\sigma,\tau) = Z_\beta^L$ and $K_{L,\beta} \gg 0$,
+\[
+\sum_{\sigma,\tau} w(\sigma) w(\tau) K_{L,\beta}(\sigma,\tau) - w_{\min} Z_\beta^L \sum_\sigma w(\sigma) = \sum_{\sigma,\tau} w(\sigma)(w(\tau) - w_{\min}) K_{L,\beta}(\sigma,\tau) \ge 0,
+\]
+strictly positive whenever $w$ is non-constant.
+\end{proof}
+
+\subsection{Exact Hellmann--Feynman Fluctuation--Dissipation and Susceptibility--Gap Inversion}
+
+\begin{theorem}[Exact coupling derivatives and susceptibility--spectral-gap inversion]\label{thm:hf_susc}
+Fix $L \ge 1$, $\beta > 0$, and any observable $H : \Omega_L \to \R$. For $\gamma \in \R$, set $w_\gamma(\sigma) := e^{\gamma H(\sigma)}$, $S(\gamma) := D_{w_\gamma}^{1/2} K_{L,\beta} D_{w_\gamma}^{1/2}$, and let $\{(\lambda_k(\gamma), \psi_k(\gamma))\}_{k=1}^{2^L}$ be an orthonormal eigenbasis of $S(\gamma)$ with $\lambda_1(\gamma) > \lambda_2(\gamma) \ge \dots \ge \lambda_{2^L}(\gamma) > 0$. Let $\pi_\gamma(\sigma) := \psi_1(\gamma)(\sigma)^2$ be the reversible Doob measure~\eqref{eq:pi_w}. Then $\gamma \mapsto \lambda_1(\gamma)$ is real-analytic and satisfies:
+\begin{align}
+\frac{\partial \log \lambda_1(\gamma)}{\partial \gamma} &= \E_{\pi_\gamma}[H], \label{eq:hf1}\\
+\chi_\gamma := \frac{\partial^2 \log \lambda_1(\gamma)}{\partial \gamma^2}
+&= \sum_{k=2}^{2^L} \frac{\lambda_1 + \lambda_k}{\lambda_1 - \lambda_k}\,\langle \psi_k, H \psi_1\rangle^2 \nonumber\\
+&= \Var_{\pi_\gamma}(H) + 2 \sum_{k=2}^{2^L} \frac{\lambda_k}{\lambda_1 - \lambda_k}\,\langle \psi_k, H \psi_1\rangle^2. \label{eq:hf2}
+\end{align}
+Consequently, whenever $H$ is non-constant, $\gamma \mapsto \log \lambda_1(\gamma)$ is strictly convex with $\chi_\gamma > \Var_{\pi_\gamma}(H) > 0$. Moreover, letting $\lambda_2^{\mathrm{sym}} := \max\{\lambda_k : k \ge 2,\; \langle \psi_k, H\psi_1\rangle \ne 0\} \le \lambda_2$ be the largest excited eigenvalue coupled to $H\psi_1$, we have the sharp spectral-ratio lower bound
+\begin{equation}\label{eq:susc_gap}
+\frac{\chi_\gamma - \Var_{\pi_\gamma}(H)}{\chi_\gamma + \Var_{\pi_\gamma}(H)} \;\le\; \frac{\lambda_2^{\mathrm{sym}}}{\lambda_1} \;\le\; \frac{\lambda_2}{\lambda_1},
+\end{equation}
+with equality in the first inequality if and only if all excited modes $\psi_k$ ($k \ge 2$) with $\langle \psi_k, H\psi_1\rangle \ne 0$ share the single eigenvalue $\lambda_2^{\mathrm{sym}}$.
+\end{theorem}
+
+\begin{proof}
+Because $\lambda_1(\gamma)$ is an algebraically simple eigenvalue (Theorem~\ref{thm:alg_simple}(ii)) of the real-analytic symmetric family $S(\gamma)$, both $\lambda_1(\gamma)$ and the normalized positive eigenvector $\psi_1(\gamma)$ are real-analytic in $\gamma$. Writing $H$ also for the diagonal matrix $\diag(H(\sigma))$, differentiating $S(\gamma) = D_{w_\gamma}^{1/2} K_{L,\beta} D_{w_\gamma}^{1/2}$ twice gives
+\[
+S'(\gamma) = \tfrac{1}{2}(HS + SH), \qquad S''(\gamma) = \tfrac{1}{2}(HS' + S'H) = \tfrac{1}{4}(H^2 S + 2 H S H + S H^2).
+\]
+By first- and second-order Rayleigh--Schr\"odinger perturbation theory for the simple eigenvalue $\lambda_1$:
+\[
+\lambda_1' = \langle \psi_1, S' \psi_1\rangle = \lambda_1 \langle \psi_1, H \psi_1\rangle = \lambda_1 \E_{\pi_\gamma}[H],
+\]
+proving~\eqref{eq:hf1}, and
+\[
+\lambda_1'' = \langle \psi_1, S'' \psi_1\rangle + 2 \sum_{k=2}^{2^L} \frac{\langle \psi_k, S' \psi_1\rangle^2}{\lambda_1 - \lambda_k}.
+\]
+Expanding $H \psi_1 = \sum_{k=1}^{2^L} \langle \psi_k, H \psi_1\rangle \psi_k$ gives
+\begin{align*}
+\langle \psi_1, S'' \psi_1\rangle
+&= \frac{1}{2}\lambda_1 \sum_{k=1}^{2^L} \langle \psi_k, H \psi_1\rangle^2 + \frac{1}{2}\sum_{k=1}^{2^L} \lambda_k \langle \psi_k, H \psi_1\rangle^2 \\
+&= \lambda_1 (\E_{\pi_\gamma}[H])^2 + \frac{1}{2}\sum_{k=2}^{2^L} (\lambda_1 + \lambda_k) \langle \psi_k, H \psi_1\rangle^2,
+\end{align*}
+while for every $k \ge 2$, $\langle \psi_k, S'\psi_1\rangle = \frac{1}{2}(\lambda_1 + \lambda_k)\langle \psi_k, H\psi_1\rangle$. Substituting both into $\chi_\gamma = \lambda_1''/\lambda_1 - (\lambda_1'/\lambda_1)^2$ yields
+\begin{align*}
+\chi_\gamma
+&= \sum_{k=2}^{2^L} \frac{\lambda_1 + \lambda_k}{2\lambda_1}\!\left(1 + \frac{\lambda_1 + \lambda_k}{\lambda_1 - \lambda_k}\right)\!\langle \psi_k, H\psi_1\rangle^2 \\
+&= \sum_{k=2}^{2^L} \frac{\lambda_1 + \lambda_k}{\lambda_1 - \lambda_k}\,\langle \psi_k, H\psi_1\rangle^2.
+\end{align*}
+Using $\frac{\lambda_1 + \lambda_k}{\lambda_1 - \lambda_k} = 1 + \frac{2\lambda_k}{\lambda_1 - \lambda_k}$ and $\sum_{k=2}^{2^L} \langle \psi_k, H\psi_1\rangle^2 = \|H\psi_1\|_2^2 - \langle \psi_1, H\psi_1\rangle^2 = \Var_{\pi_\gamma}(H)$ yields~\eqref{eq:hf2}. Since $\lambda_k > 0$ for $\beta > 0$ (Theorem~\ref{thm:sym_doob}(i)) and $x \mapsto (\lambda_1 + x)/(\lambda_1 - x)$ is strictly increasing on $(0, \lambda_1)$, bounding each term by $(\lambda_1 + \lambda_2^{\mathrm{sym}})/(\lambda_1 - \lambda_2^{\mathrm{sym}})$ gives $\chi_\gamma \le \frac{\lambda_1 + \lambda_2^{\mathrm{sym}}}{\lambda_1 - \lambda_2^{\mathrm{sym}}}\Var_{\pi_\gamma}(H)$, which algebraically inverts to~\eqref{eq:susc_gap}.
+\end{proof}
+
+\subsection{Self-Contained Birkhoff--Hopf Contraction and Volume Degeneration}
+
+\begin{proposition}[Two-sided cross-ratio blindness and finite-$L$ Hopf bound]\label{prop:hopf}
+For any $A \gg 0$ ($n \ge 2$) and any $u, v \gg 0$, the projective cross-ratio
+\[
+R_A(i, i'; j, j') := \frac{A_{ij} A_{i' j'}}{A_{i j'} A_{i' j}}
+\]
+satisfies $R_{D_u A D_v} = R_A$ identically. For $K_w = D_w K_{L,\beta}$ ($L \ge 1$, $\beta \in \R$, $w \gg 0$):
+\[
+\max_{\sigma,\sigma',\tau,\tau' \in \Omega_L} R_{K_w}(\sigma,\sigma';\tau,\tau') = e^{4|\beta| L},
+\]
+attained at $\sigma = \tau = (+1,\dots,+1)$ and $\sigma' = \tau' = (-1,\dots,-1)$. By the Birkhoff--Hopf contraction theorem~\cite{birkhoff1957,hopf1963}, every subdominant eigenvalue $\eta \ne \lambda(K_w)$ satisfies
+\begin{equation}\label{eq:hopf}
+\frac{|\eta|}{\lambda(K_w)} \;\le\; \tanh\!\left(\frac{\log \max R_{K_w}}{4}\right) = \tanh(|\beta| L) < 1,
+\end{equation}
+while $1 - \tanh(|\beta|L) = \frac{2}{e^{2|\beta|L} + 1} < 2 e^{-2|\beta|L}$ degenerates exponentially with $L$.
+\end{proposition}
+
+\begin{proof}
+Two-sided cancellation $R_{D_u A D_v} = R_A$ is immediate because $u_i u_{i'} v_j v_{j'}$ appears in both numerator and denominator. For $K_{L,\beta}$, $\log R_{K_{L,\beta}}(\sigma,\sigma';\tau,\tau') = \beta \sum_{k=1}^L (\sigma_k - \sigma'_k)(\tau_k - \tau'_k)$; each summand lies in $\{-4, 0, +4\}$, so the maximum is $4|\beta|L$, attained at $(\mathbf{+1},\mathbf{-1};\mathbf{+1},\mathbf{-1})$ (swapping $\tau,\tau'$ if $\beta < 0$). Birkhoff--Hopf~\cite{birkhoff1957,hopf1963} then gives~\eqref{eq:hopf}.
+\end{proof}
+
+\section{Equivariant Orbit Reduction and Exact $L = 2, 3, 4$ Ring Benchmarks}\label{sec:benchmarks}
+
+\begin{theorem}[Equivariant Perron invariance and quotient orbit compression]\label{thm:equivariant}
+Let $A \in \R^{n \times n}$ satisfy $A \gg 0$ ($n \ge 1$) with Perron pair $(v, \lambda)$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item \textbf{Symmetry invariance:} If a permutation $\pi$ of $[n]$ preserves $A$ ($A_{\pi(i),\pi(j)} = A_{ij}$ for all $i,j$), then $v_{\pi(i)} = v_i$ for all $i \in [n]$.
+\item \textbf{Quotient orbit lift:} Suppose a group $G$ acts on $[n]$ preserving $A$, with orbit map $\mathrm{orb} : [n] \to [m]$ onto the $m$ distinct $G$-orbits $\mathcal{O}_1, \dots, \mathcal{O}_m$. Then the compressed $m \times m$ orbit kernel $\bar{A}_{ab} := \sum_{j \in \mathcal{O}_b} A_{i_a, j}$ (independent of the representative $i_a \in \mathcal{O}_a$) is strictly positive, its Perron eigenvalue equals $\lambda(A)$, and lifting its Perron eigenvector $\bar{v} \gg 0$ via $v_i := \bar{v}_{\mathrm{orb}(i)}$ produces the unique Perron eigenvector of $A$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Defining $w_i := v_{\pi(i)} > 0$, reindexing the finite sum gives $(Aw)_i = \sum_j A_{ij} v_{\pi(j)} = \sum_j A_{\pi(i),\pi(j)} v_{\pi(j)} = (Av)_{\pi(i)} = \lambda w_i$. By Theorem~\ref{thm:unique}, $w = c v$ for some $c > 0$. Summing over $i$ gives $\sum_i v_i = \sum_i w_i = c \sum_i v_i$, whence $c = 1$ and $v_{\pi(i)} = v_i$.
+(ii) Orbit-independence of $\bar{A}_{ab}$ follows from $G$-invariance of $A$. For any eigenpair $(\bar{v}, \mu)$ of $\bar{A}$, lifting $v_i := \bar{v}_{\mathrm{orb}(i)}$ yields $(Av)_i = \sum_{b=1}^m (\sum_{j \in \mathcal{O}_b} A_{ij})\bar{v}_b = \sum_{b=1}^m \bar{A}_{\mathrm{orb}(i), b} \bar{v}_b = \mu v_i$. Taking $(\bar{v}, \mu)$ to be the Perron pair of $\bar{A} \gg 0$ gives $v \gg 0$, so Theorem~\ref{thm:unique} identifies $\mu = \lambda(A)$ and $v$ as the Perron eigenvector of $A$.
+\end{proof}
+
+For the periodic coupled ring $K_{w^{\mathrm{ring}}_{L,\gamma}}$ ($L \ge 2$), the dihedral-flip symmetry group $G_L := D_L \times \Z_2$ (rotations, reflections, and global spin flip $\sigma \mapsto -\sigma$) preserves both $K_{L,\beta}$ and $H_{\mathrm{ring}}$, compressing the $2^L$-dimensional Perron problem to the bracelet quotient $|\Omega_L / G_L|$ (sizes $2, 2, 4, 4, 8$ for $L = 2, 3, 4, 5, 6$). In particular, at BOTH $L=2$ and $L=3$ the entire $2^L \times 2^L$ transfer matrix diagonalizes completely in closed form.
+
+\begin{theorem}[Complete closed-form $L=2$ and $L=3$ coupled-ring spectra]\label{thm:L23}
+Let $\beta \in \R$ and $t := e^{\beta} > 0$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item \textbf{$L=2$ ($4\times 4$):} For arbitrary weights $w_+ > 0$ on $\mathcal{O}_+ = \{(+,+),(-,-)\}$ and $w_- > 0$ on $\mathcal{O}_- = \{(+,-),(-,+)\}$, the characteristic polynomial of $K_w$ factors exactly as
+\[
+\det(\lambda I - K_w) = \det(\lambda I - A_2)\,\bigl(\lambda - w_+(t^2 - t^{-2})\bigr)\,\bigl(\lambda - w_-(t^2 - t^{-2})\bigr),
+\]
+where the spin-flip-even $2\times 2$ orbit block is
+\[
+A_2 = \begin{pmatrix} w_+(t^2 + t^{-2}) & 2 w_+ \\ 2 w_- & w_-(t^2 + t^{-2}) \end{pmatrix}.
+\]
+Its larger root is $\lambda_1(K_w)$. For $\beta > 0$ and $w_+ \ge w_-$, the true subdominant eigenvalue is $\lambda_2 = \max\bigl(w_+(t^2 - t^{-2}),\, \lambda_-^{\mathrm{even}}\bigr)$, while $\lambda_2^{\mathrm{sym}} = \lambda_-^{\mathrm{even}}$ satisfies Theorem~\ref{thm:hf_susc} with exact equality in~\eqref{eq:susc_gap}.
+\item \textbf{$L=3$ ($8\times 8$):} Under $S_3 \times \Z_2$, $\Omega_3$ splits into the ferromagnetic orbit $\mathcal{O}_3 = \{(+,+,+),(-,-,-)\}$ ($|\mathcal{O}_3|=2$, $H_{\mathrm{ring}}=+3$, weight $w_3 > 0$) and the frustrated orbit $\mathcal{O}_1$ ($|\mathcal{O}_1|=6$, $H_{\mathrm{ring}}=-1$, weight $w_1 > 0$). The $8\times 8$ characteristic polynomial factors completely into two $2\times 2$ blocks and two multiplicity-$2$ linear factors:
+\[
+\det(\lambda I - K_w) = \det(\lambda I - A_3)\,\det(\lambda I - B_3)\,\bigl(\lambda - \lambda_{\mathrm{std}}^{\mathrm{odd}}\bigr)^2\,\bigl(\lambda - \lambda_{\mathrm{std}}^{\mathrm{even}}\bigr)^2,
+\]
+where
+\begin{align*}
+A_3 &= \begin{pmatrix} w_3(t^3 + t^{-3}) & 3w_3(t + t^{-1}) \\ w_1(t + t^{-1}) & w_1(t^3 + 2t + 2t^{-1} + t^{-3}) \end{pmatrix}, \\
+B_3 &= \begin{pmatrix} w_3(t^3 - t^{-3}) & 3w_3(t - t^{-1}) \\ w_1(t - t^{-1}) & w_1(t^3 - 2t + 2t^{-1} - t^{-3}) \end{pmatrix},
+\end{align*}
+$\lambda_{\mathrm{std}}^{\mathrm{odd}} = w_1 (t - t^{-1})(t + t^{-1})^2 = 8 w_1 \sinh\beta\cosh^2\beta$, and $\lambda_{\mathrm{std}}^{\mathrm{even}} = w_1 (t - t^{-1})^2(t + t^{-1}) = 8 w_1 \sinh^2\beta\cosh\beta$. The Perron vacuum is the larger root of $A_3$, the spin-flip-odd magnetization sector $B_3$ carries the true subdominant mode $\lambda_2$ for ferromagnetic coupling $w_3 > w_1$ and $\beta > 0$, and the even excited mode $\lambda_2^{\mathrm{even}}$ of $A_3$ achieves exact equality in~\eqref{eq:susc_gap}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+At $L=2$, the spin-flip-even basis $\{e_+^+, e_-^+\}$ with $e_\pm^+ = \frac{1}{\sqrt{2}}\sum_{\sigma \in \mathcal{O}_\pm} \mathbf{1}_\sigma$ yields $A_2$ by Theorem~\ref{thm:equivariant}(ii), while the spin-flip-odd vectors $\mathbf{1}_{++} - \mathbf{1}_{--}$ and $\mathbf{1}_{+-} - \mathbf{1}_{-+}$ are exact eigenvectors with eigenvalues $w_\pm(t^2 - t^{-2})$ since $K_{2,\beta}(++,+-) = K_{2,\beta}(++,-+) = 1$.
+
+At $L=3$, the $S_3$-invariant even subspace $\mathrm{span}\{\mathbf{1}_{\mathcal{O}_3}, \mathbf{1}_{\mathcal{O}_1}\}$ yields $A_3$ directly by orbit lumping: from $(+,+,+)$, Hamming distances to $\mathcal{O}_3$ are $\{0,3\}$ ($t^3 + t^{-3}$) and to $\mathcal{O}_1$ are three at $d_H=1$ and three at $d_H=2$ ($3(t+t^{-1})$); from $(+,+,-)$, distances to $\mathcal{O}_3$ are $\{1,2\}$ ($t+t^{-1}$) and to $\mathcal{O}_1$ are $\{0,1,1,2,2,3\}$ ($t^3 + 2t + 2t^{-1} + t^{-3}$). Similarly, the $S_3$-invariant odd subspace spanned by $\mathbf{1}_{+++} - \mathbf{1}_{---}$ and $\sum_{\sum \sigma = 1}\mathbf{1}_\sigma - \sum_{\sum \sigma = -1}\mathbf{1}_\sigma$ yields $B_3$. Finally, the $4$-dimensional orthogonal complement (the odd and even $2$D standard $S_3$-irreps, spanned by $\{\sigma_1 - \sigma_2,\, \sigma_2 - \sigma_3\}$ and $\{\sigma_1\sigma_3 - \sigma_2\sigma_3,\, \sigma_1\sigma_2 - \sigma_2\sigma_3\}$) vanishes identically on $\mathcal{O}_3 = \{(+,+,+),(-,-,-)\}$; hence $D_w$ acts on this $4$D subspace as the scalar $w_1$, and Proposition~\ref{prop:walsh} immediately yields eigenvalues $w_1 \mu_1(\beta) = \lambda_{\mathrm{std}}^{\mathrm{odd}}$ and $w_1 \mu_2(\beta) = \lambda_{\mathrm{std}}^{\mathrm{even}}$, each of multiplicity $2$. Because $H_{\mathrm{ring}}$ is $S_3 \times \Z_2$-invariant, $H_{\mathrm{ring}}\psi_1$ lies strictly inside the $2$D subspace of $A_3$, so equality holds in~\eqref{eq:susc_gap} with $\lambda_2^{\mathrm{sym}} = \lambda_2^{\mathrm{even}}$.
+\end{proof}
+
+\paragraph{Exact $L=4$ ($16 \times 16 \to 4 \times 4$) orbit compression.}
+At $L=4$, $D_4 \times \Z_2$ partitions $\Omega_4$ into four orbits: $\mathcal{O}_0 = \{++++,----\}$ (size $2$, $H_{\mathrm{ring}}=+4$), $\mathcal{O}_1$ ($8$ states with $|\sum \sigma_j|=2$, $H_{\mathrm{ring}}=0$), $\mathcal{O}_2$ ($4$ adjacent-pair states $++--$ etc., $H_{\mathrm{ring}}=0$), and $\mathcal{O}_3 = \{+-+-, -+-+\}$ (size $2$, $H_{\mathrm{ring}}=-4$). The exact $4\times 4$ decoupled orbit matrix is
+\[
+M_0(t) = \begin{pmatrix}
+t^4 + t^{-4} & 4(t^2 + t^{-2}) & 4 & 2 \\
+t^2 + t^{-2} & t^4 + 6 + t^{-4} & 2(t^2 + t^{-2}) & t^2 + t^{-2} \\
+2 & 4(t^2 + t^{-2}) & t^4 + 2 + t^{-4} & 2 \\
+2 & 4(t^2 + t^{-2}) & 4 & t^4 + t^{-4}
+\end{pmatrix},
+\]
+and by Theorem~\ref{thm:equivariant}(ii), $\lambda_1(K_{w^{\mathrm{ring}}_{4,\gamma}})$ is the Perron root of $\diag(e^{4\gamma}, 1, 1, e^{-4\gamma}) M_0(t)$.
+
+\paragraph{Exact rational witnesses and Pythagorean $L=3$ lock.}
+Table~\ref{tab:witnesses} collects four zero-float exact witnesses across $L=2,3,4$. Witness~\textbf{W3} ($L=3$, $t=2$, $w_3=3$, $w_1=1$, corresponding to the periodic ring at $\gamma = \frac{1}{4}\ln 3$ up to overall positive scale $3^{1/4}$) produces the exact $3$--$4$--$5$ Pythagorean discriminant $90^2 + 120^2 = 150^2$ in $8 A_3 = \begin{psmallmatrix} 195 & 180 \\ 20 & 105 \end{psmallmatrix}$, giving exact rational Perron eigenpair $\lambda_1 = \frac{225}{8}$, $v|_{\mathcal{O}_3}=6$, $v|_{\mathcal{O}_1}=1$, left Perron $u|_{\mathcal{O}_3}=2$, $u|_{\mathcal{O}_1}=1$, exact reversible measure $\pi_w(\mathcal{O}_3) = \frac{4}{5}$, $\pi_w(\mathcal{O}_1) = \frac{1}{5}$, $\E_{\pi_w}[H_{\mathrm{ring}}] = \frac{11}{5}$, $\Var_{\pi_w}(H_{\mathrm{ring}}) = \frac{64}{25}$, and susceptibility $\chi_\gamma = \frac{128}{25} = 2\,\Var_{\pi_w}(H_{\mathrm{ring}})$, whose inversion $(\chi_\gamma - V)/(\chi_\gamma + V) = \frac{1}{3}$ recovers $\lambda_2^{\mathrm{even}}/\lambda_1 = (75/8)/(225/8) = \frac{1}{3}$ exactly. Figures~\ref{fig:enclosures} and~\ref{fig:gaps} illustrate the continuous coupling behavior of the enclosures, susceptibility enhancement, and spectral gap vs.\ Hopf bound.
+
+\begin{table}[t]
+\centering
+\caption{Exact zero-float rational witnesses across $L=2, 3, 4$ ($t = e^{\beta}$). Every entry is verified exactly over $\mathbb{Q}$ (and $\mathbb{Q}[\sqrt{\cdot}]$ for odd-sector $L=3,4$ roots) by \code{src/exact_verify.py}; W1 and W3 are also machine-checked in Lean~4.36.0.}
+\label{tab:witnesses}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Witness & $(L, t, w)$ & Collatz $[w_{\min}Z^L,w_{\max}Z^L]$ & $\lambda_{\mathrm{FR}}$ & Exact $\lambda_1$ & True $\lambda_2/\lambda_1$ & Hopf $\tanh(\beta L)$ \\
+\midrule
+\textbf{W1} & $(2, 2, (7,3))$ & $[\frac{75}{4}, \frac{175}{4}]$ & $\frac{661}{20} = 33.05$ & $\frac{135}{4} = 33.75$ & $\frac{7}{9} \approx 0.778$ & $\frac{15}{17} \approx 0.882$ \\[3pt]
+\textbf{W2} & $(2, 3, (\frac{7}{6},\frac{6}{7}))$ & $[\frac{200}{21}, \frac{350}{27}]$ & $\frac{183329}{16065} \approx 11.41$ & $\frac{35}{3} \approx 11.67$ & $\frac{8}{9} \approx 0.889$ & $\frac{40}{41} \approx 0.976$ \\[3pt]
+\textbf{W3} & $(3, 2, (3,1))$ & $[\frac{125}{8}, \frac{375}{8}]$ & $\frac{105}{4} = 26.25$ & $\frac{225}{8} = 28.125$ & $\frac{114+3\sqrt{769}}{225} \approx 0.876$ & $\frac{63}{65} \approx 0.969$ \\[3pt]
+\textbf{W4} & $(4, 2, (4,2,1))$ & $[\frac{625}{16}, \frac{625}{4}]$ & $\frac{23657}{272} \approx 86.97$ & $\in (\frac{9029}{100}, \frac{903}{10})$ & $\approx 0.823$ & $\frac{255}{257} \approx 0.992$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_enclosures_and_susceptibility.pdf}
+\caption{Exact $L=3$ periodic coupled-ring benchmarks at $\beta = \ln 2$ ($t = 2$). (a)~Normalized Perron eigenvalue $\lambda_1/(w_{\max} Z_\beta^3)$ inside the Collatz--Wielandt interval $[w_{\min}Z_\beta^3, w_{\max}Z_\beta^3]$ alongside the strictly sharper Frobenius--Rayleigh lower bound $\lambda_{\mathrm{FR}}$ (Theorem~\ref{thm:dirichlet}). (b)~Exact coupling susceptibility $\chi_\gamma = \partial_\gamma^2 \log \lambda_1(\gamma)$ versus Doob-vacuum variance $\Var_{\pi_w}(H_{\mathrm{ring}})$ (Theorem~\ref{thm:hf_susc}), highlighting Witness~\textbf{W3} where $\chi_\gamma = \frac{128}{25} = 2\,\Var_{\pi_w}(H_{\mathrm{ring}})$.}
+\label{fig:enclosures}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_spectral_gap_vs_hopf.pdf}
+\caption{Exact spectral ratios versus the Birkhoff--Hopf contraction bound $\tanh(\beta L)$ (Proposition~\ref{prop:hopf}) at fixed spatial coupling $\gamma = \frac{1}{4}\ln 3$ for (a)~$L=2$ and (b)~$L=3$. The true subdominant eigenvalue $\lambda_2$ lies in the spin-flip-odd magnetization sector ($B_L$), strictly above both the decoupled rate $\tanh\beta$ and the spin-flip-even excited mode $\lambda_2^{\mathrm{even}}$ probed by $H_{\mathrm{ring}}$, while remaining strictly below $\tanh(\beta L)$.}
+\label{fig:gaps}
+\end{figure}
+
+\section{Formal Verification, Formalization Boundary, and Reproducibility}\label{sec:verification}
+
+\subsection{Standalone Zero-Mathlib Lean~4.36.0 Formalization and Printed Signatures}
+The file \code{lean/PerronSliceVacuum.lean} formalizes $35$ audited theorems in standalone zero-Mathlib Lean~4.36.0~\cite{demoura2021} using only \code{Init.Grind.Ring} and \code{Init.Grind.Ordered}, compiled with \code{-DwarningAsError=true} ($0$ \code{sorry}, $0$ warnings, $0$ \code{native\_decide}). Running \code{lean/AuditAxioms.lean} confirms every single declaration depends strictly on the three standard axioms \code{[propext, Classical.choice, Quot.sound]}.
+
+To ensure exact formal hypotheses are auditable directly from this manuscript (addressing a core reproducibility critique of Version~1), we display representative theorem signatures over an arbitrary ordered field \code{F} (\code{[Field F]}, \code{[LE F]}, \code{[LT F]}, \code{[Std.IsLinearOrder F]}, \code{[Std.LawfulOrderLT F]}, \code{[OrderedRing F]}):
+\begin{quote}\footnotesize\ttfamily
+theorem non\_eigenvec\_strict\_improvement \{n : Nat\} (hn : 0 < n)\\
+\quad \{A : Fin n $\to$ Fin n $\to$ F\} \{x : Fin n $\to$ F\} \{r : F\}\\
+\quad (hA : $\forall$ i j, 0 < A i j) (hx : $\forall$ j, 0 $\le$ x j) (hsum1 : fsum x = 1)\\
+\quad (hsub : $\forall$ i, r * x i $\le$ matVec A x i)\\
+\quad (hstrict : $\exists$ i0, r * x i0 < matVec A x i0) :\\
+\quad $\exists$ (y : Fin n $\to$ F) (eps : F), ($\forall$ i, 0 < y i) $\land$ fsum y = 1 $\land$\\
+\quad\quad 0 < eps $\land$ $\forall$ i, (r + eps) * y i $\le$ matVec A y i\\[4pt]
+theorem perron\_algebraic\_simplicity\_jordan\_exclusion \{n : Nat\} (hn : 0 < n)\\
+\quad \{A : Fin n $\to$ Fin n $\to$ F\} \{u v w : Fin n $\to$ F\} \{lam : F\}\\
+\quad (hA : $\forall$ i j, 0 < A i j) (hu : $\forall$ i, 0 < u i) (hv : $\forall$ i, 0 < v i)\\
+\quad (hu\_eig : $\forall$ j, matVec (transp A) u j = lam * u j)\\
+\quad (hv\_eig : $\forall$ i, matVec A v i = lam * v i)\\
+\quad (hgen : $\forall$ i, matVec A (fun j => matVec A w j - lam * w j) i =\\
+\quad\quad lam * (matVec A w i - lam * w i)) : $\forall$ i, matVec A w i = lam * w i\\[4pt]
+theorem dirichlet\_form\_rayleigh\_bound \{n : Nat\}\\
+\quad \{S : Fin n $\to$ Fin n $\to$ F\} \{psi phi : Fin n $\to$ F\} \{lam : F\}\\
+\quad (hS : $\forall$ i j, 0 < S i j) (hsym : $\forall$ i j, S i j = S j i)\\
+\quad (hpsi : $\forall$ i, 0 < psi i) (heig : $\forall$ i, matVec S psi i = lam * psi i) :\\
+\quad dot phi (matVec S phi) $\le$ lam * dot phi phi
+\end{quote}
+
+\subsection{Explicit Formalization Boundary}
+Because standalone zero-Mathlib Lean~4.36.0 operates over an abstract ordered field \code{F} without real-analysis completeness, complex-number trigonometry, or analytic differentiation libraries, Table~\ref{tab:boundary} explicitly delineates what is machine-checked in Lean~4.36.0 versus verified by exact rational/symbolic Python/SymPy or proved analytically in prose.
+
+\begin{table}[t]
+\centering
+\caption{Transparent formalization boundary separating the standalone zero-Mathlib Lean~4.36.0 core ($35$ audited theorems), exact zero-float Python/SymPy checks ($7$ suites, $8/8$ \code{pytest -W error}), and prose real/complex analysis.}
+\label{tab:boundary}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+Mathematical Component & Machine-Checked in Lean~4.36.0 & Prose / Exact SymPy Layer \\
+\midrule
+Perron existence (Thm.~\ref{thm:existence}) & Sum bound \code{simplex_constraint_sum_bound}, strict step \code{non_eigenvec_strict_improvement}, a posteriori positivity \code{a_posteriori_positivity} & Compactness attainment of $\max r$ on $\mathcal{K} \subset [0,R]\times\Delta_n$ in $\R^{n+1}$ (Heine--Borel) \\[4pt]
+Collatz--Wielandt, uniqueness, simplicity, monotonicity (Thms.~\ref{thm:cw}--\ref{thm:alg_simple}) & \code{collatz_wielandt_enclosure}, \code{collatz_wielandt_lower_strict}, \code{perron_uniqueness_up_to_scale}, \code{perron_real_geometric_simplicity}, \code{perron_real_strict_dominance}, \code{left_right_eigenvalue_eq}, \code{perron_algebraic_simplicity_jordan_exclusion}, \code{perron_rank1_projection_properties}, \code{perron_strict_monotonicity} & Complex phase-alignment proof for non-real $\eta \in \C \setminus \R$ (Thm.~\ref{thm:complex_dom}) \\[4pt]
+Symmetrization, left--right duality, Doob chain, self-adjointness (Thms.~\ref{thm:slice_vac}--\ref{thm:sym_doob}) & \code{source_weighted_similarity}, \code{left_perron_duality_exact}, \code{doob_markov_row_stochastic}, \code{doob_detailed_balance_exact}, \code{weighted_inner_product_self_adjoint}, \code{normalized_vacuum_equation_restored} & Walsh--Hadamard spectral positivity at arbitrary $L \ge 1$ (Prop.~\ref{prop:walsh}); verified for $L \le 4$ ($30$ modes) in Suite~7 \\[4pt]
+Variational, susceptibility, Hopf bounds (Thms.~\ref{thm:dirichlet}--\ref{thm:hf_susc}, Prop.~\ref{prop:hopf}) & \code{row_sum_collatz_enclosure_Kw}, \code{dirichlet_form_rayleigh_bound}, \code{frobenius_rayleigh_lower_bound}, \code{susceptibility_resolvent_identity}, \code{susceptibility_spectral_gap_inversion}, \code{cross_ratio_two_sided_blindness}, \code{hopf_cross_ratio_extremal_L2_L3} & Analytic Rayleigh--Schr\"odinger differentiation in $\gamma$ (Thm.~\ref{thm:hf_susc}); exact symbolic zero-residual check at $L=2,3$ in Suite~4; general-$L$ Birkhoff--Hopf contraction~\cite{birkhoff1957,hopf1963} \\[4pt]
+Equivariance \& $L=2,3,4$ benchmarks (Thms.~\ref{thm:equivariant}--\ref{thm:L23}, Table~\ref{tab:witnesses}) & \code{equivariant_perron_invariance}, \code{equivariant_orbit_compression_lift}, \code{z2_L2_decoupled_and_coupled_breakdown}, \code{z2_L2_exact_rational_witness}, \code{z2_L3_decoupled_row_sum}, \code{z2_L3_ring_exact_perron_witness_8x8}, \code{z2_L3_standard_irrep_exact_eigenvalues} & Full symbolic charpoly factorizations ($L=2,3$), $4$-orbit $L=4$ lumpability \& exact quartic root bracketing (Suites~1--3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{AST Zero-Float Exact Verification and Artifact Inventory}
+The accompanying MIT-licensed repository (\url{https://github.com/lluiseriksson/perron-coupled-slice-vacuum-v2}, tag \code{v1.0.0}) executes the full pipeline in GitHub Actions CI:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \code{lean -DwarningAsError=true -o PerronSliceVacuum.olean PerronSliceVacuum.lean} followed by \code{LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean} confirming $35$ audited theorems with zero forbidden axioms.
+\item \code{python src/ast_zero_float_audit.py} confirming $0$ floating-point literals, numeric conversions, or float libraries across \code{src/exact_verify.py} and \code{tests/test_perron_slice_vacuum.py}.
+\item \code{python src/exact_verify.py} and \code{pytest -W error -v} confirming all $7$ exact rational/symbolic suites ($8/8$ tests passing) and emitting \code{data/exact_witnesses.json}.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
